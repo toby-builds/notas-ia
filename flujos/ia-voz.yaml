@@ -1,0 +1,18 @@
+# La pregunta por voz: se toca el microfono del asistente y el audio de prueba
+# (una pregunta dicha en espanol) se transcribe, cae en el campo y la respuesta
+# sale sola, citando la nota donde esta.
+appId: com.toby.notas.ia
+---
+- tapOn: "Cerrar el asistente"
+- tapOn: "Preguntarle a la IA"
+- extendedWaitUntil:
+    visible: "Preguntar a Notas"
+    timeout: 20000
+- tapOn: "Preguntar hablando"
+- extendedWaitUntil:
+    visible: ".*alias tengo.*"
+    timeout: 90000
+- extendedWaitUntil:
+    visible: "De esta nota: Mi sistema de alias.*"
+    timeout: 90000
+- takeScreenshot: 06-voz
