@@ -124,6 +124,9 @@ jobs:
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
+      - name: Meter el audio de prueba en la app
+        run: cp ci/audio/pregunta-voz.mp3 app/src/main/assets/voz-prueba.mp3
+
       - name: Emulador, nota y asistente
         uses: reactivecircus/android-emulator-runner@v2
         with:

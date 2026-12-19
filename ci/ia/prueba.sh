@@ -54,6 +54,7 @@ tail -c 3000 "$EV/maestro-abrir.log" >> "$EV/registro.txt" 2>/dev/null || true
 tail -c 4000 "$EV/maestro-panel.log" >> "$EV/registro.txt" 2>/dev/null || true
 tail -c 4000 "$EV/maestro-hoja.log" >> "$EV/registro.txt" 2>/dev/null || true
 find "$HOME/.maestro/tests" -name '*.png' -newermt '-40 minutes' -exec cp {} "$EV"/ \; 2>/dev/null || true
+adb logcat -d 2>/dev/null | grep -aiE "notas|chromium|AudioRecord|WebView" | tail -200 > "$EV/logcat.txt" || true
 cap 99-final
 anota "contenido: $(ls "$EV" | tr '\n' ' ')"
 anota "fin"

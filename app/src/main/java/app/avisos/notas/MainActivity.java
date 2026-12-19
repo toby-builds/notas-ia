@@ -333,36 +333,52 @@ public class MainActivity extends android.app.Activity {
             decorView.setSystemUiVisibility(systemUiVisibility);
         }
 
-        /* Solo para la copia de prueba: entrega el audio que se dejo en la carpeta de
-           la app, para poder probar la transcripcion en el emulador, que no tiene
-           microfono. En la app de verdad este metodo no devuelve nada. */
+        /* Solo para la copia de prueba: entrega un audio ya grabado, para poder probar
+           la transcripcion en el emulador, que no tiene microfono. Busca primero el
+           audio metido en la app (voz-prueba.mp3, solo lo mete la compilacion de
+           prueba) y despues un archivo en la carpeta de la app. Si no hay nada,
+           devuelve "?" y el motivo, que la app muestra en su linea de diagnostico.
+           En la app de verdad no devuelve nada. */
         @android.webkit.JavascriptInterface
         public java.lang.String audioPrueba() {
             try {
-                if (!(app.avisos.notas.MainActivity.this.getPackageName().endsWith(".prueba") || app.avisos.notas.MainActivity.this.getPackageName().endsWith(".ia"))) {
+                String paquete = app.avisos.notas.MainActivity.this.getPackageName();
+                if (!(paquete.endsWith(".prueba") || paquete.endsWith(".ia"))) {
                     return "";
                 }
-                java.io.File f = new java.io.File(app.avisos.notas.MainActivity.this.getExternalFilesDir(null), "nota-prueba");
-                if (!f.exists() || f.length() <= 0) {
-                    f = new java.io.File(app.avisos.notas.MainActivity.this.getFilesDir(), "nota-prueba");
-                }
-                if (!f.exists() || f.length() <= 0 || f.length() > 26214400) {
-                    return "";
-                }
-                byte[] b = new byte[(int) f.length()];
-                java.io.FileInputStream in = new java.io.FileInputStream(f);
-                int o = 0;
-                while (o < b.length) {
-                    int r = in.read(b, o, b.length - o);
-                    if (r < 0) {
-                        break;
+                byte[] b = null;
+                try {
+                    java.io.InputStream in = app.avisos.notas.MainActivity.this.getAssets().open("voz-prueba.mp3");
+                    java.io.ByteArrayOutputStream ac = new java.io.ByteArrayOutputStream();
+                    byte[] trozo = new byte[8192];
+                    int n;
+                    while ((n = in.read(trozo)) > 0) { ac.write(trozo, 0, n); }
+                    in.close();
+                    b = ac.toByteArray();
+                } catch (java.lang.Throwable th) { b = null; }
+                if (b == null || b.length == 0) {
+                    java.io.File f = new java.io.File(app.avisos.notas.MainActivity.this.getExternalFilesDir(null), "nota-prueba");
+                    if (!f.exists() || f.length() <= 0) {
+                        f = new java.io.File(app.avisos.notas.MainActivity.this.getFilesDir(), "nota-prueba");
                     }
-                    o += r;
+                    if (f.exists() && f.length() > 0 && f.length() <= 26214400) {
+                        b = new byte[(int) f.length()];
+                        java.io.FileInputStream in = new java.io.FileInputStream(f);
+                        int o = 0;
+                        while (o < b.length) {
+                            int r = in.read(b, o, b.length - o);
+                            if (r < 0) { break; }
+                            o += r;
+                        }
+                        in.close();
+                    }
                 }
-                in.close();
+                if (b == null || b.length == 0) {
+                    return "?sin audio en " + paquete + " ext=" + app.avisos.notas.MainActivity.this.getExternalFilesDir(null);
+                }
                 return android.util.Base64.encodeToString(b, 0);
             } catch (java.lang.Throwable th) {
-                return "";
+                return "?error " + th;
             }
         }
 

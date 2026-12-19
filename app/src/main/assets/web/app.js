@@ -3509,8 +3509,9 @@ async function iaMicrofono() {
   if (iaRec) { try { iaRec.stop(); } catch (e) {} return; }
   let prueba = '';
   try { if (window.AndroidBridge && AndroidBridge.audioPrueba) prueba = AndroidBridge.audioPrueba() || ''; } catch (e) {}
+  if (prueba && prueba.charAt(0) === '?') { iaVozInfo = 'diag: ' + prueba.slice(1); prueba = ''; }
   if (prueba) { iaVozInfo = 'prueba ' + prueba.length + ' car.'; iaTranscribir(new Blob([unb64(prueba)])); return; }
-  iaVozInfo = 'micro';
+  if (!iaVozInfo) iaVozInfo = 'micro';
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
   catch (e) { toast('Sin permiso de micrófono'); return; }
