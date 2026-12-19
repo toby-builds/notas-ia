@@ -523,11 +523,12 @@ body.tbedit #panel{display:none!important}
 .iabtn{flex:none;width:34px;height:34px;border-radius:11px;background:transparent;border:1px solid rgba(227,176,13,.55);display:flex;align-items:center;justify-content:center;margin:0 4px 0 0}
 .iabtn svg{width:18px;height:18px;fill:var(--a);stroke:none}
 .iabtn:active{background:var(--tint)}
-#ia{position:absolute;z-index:40;background:var(--card);color:var(--ink);box-shadow:0 14px 44px #0000002e,0 0 0 1px #0000000a;display:flex;flex-direction:column;overflow:hidden}
+#ia{position:fixed;z-index:120;background:var(--card);color:var(--ink);box-shadow:0 14px 44px #0000002e,0 0 0 1px #0000000a;display:flex;flex-direction:column;overflow:hidden}
 #ia.ia-panel{top:58px;right:8px;left:auto;width:78%;max-width:430px;max-height:64%;border-radius:20px;padding:12px 14px 12px}
 #ia.ia-sheet{left:0;right:0;bottom:0;top:auto;width:auto;max-height:70%;border-radius:22px 22px 0 0;padding:6px 14px calc(12px + env(safe-area-inset-bottom))}
 #iahandle{display:none}
 #ia.ia-sheet #iahandle{display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 8px}
+#iadiag{font-size:11px;color:var(--sub);margin-top:8px;line-height:1.3}
 #iahead{display:flex;align-items:center;gap:6px;padding:2px 0 10px}
 #iahead b{font-size:15px;font-weight:700;flex:1;letter-spacing:-.01em}
 #iahead .iasp{color:var(--a);font-size:14px}

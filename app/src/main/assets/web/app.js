@@ -3325,11 +3325,13 @@ async function txImportarPrueba() {
 }
 
 /* ---------- Asistente de IA (copia de prueba) ----------
-   El boton chiquito de la chispa abre el asistente. Lee las notas que ya estan
-   abiertas en el telefono y le manda la pregunta, con el texto de las notas que
-   mas se parecen, al worker de la cuenta de pruebas (Workers AI). Nunca escribe,
-   nunca borra y nunca toca el servidor de notas: la respuesta solo se muestra.
-   Las carpetas "solo en este telefono" no salen del telefono y quedan fuera. */
+   El boton de la chispa abre el asistente desde cualquier pantalla. Lee TODAS las
+   notas que ya estan descifradas en el telefono, se queda con las que mas se
+   parecen a la pregunta y manda esa pregunta con su texto al worker de la cuenta
+   de pruebas (Workers AI). Nunca escribe, nunca borra y nunca toca el servidor de
+   notas: la respuesta solo se muestra. Las carpetas "solo en este telefono" no
+   salen del telefono y quedan fuera. Debajo del panel queda el diagnostico de la
+   ultima pregunta: en cuantas notas busco y cuantos caracteres mando. */
 const IACFG = () => (window.NOTAS_CONFIG && NOTAS_CONFIG.ia) || null;
 const iaEstilo = () => (localStorage.getItem('notas.ia.estilo') === 'hoja' ? 'hoja' : 'panel');
 const IA_STOP = new Set(('que cual cuales como cuando donde quien quienes cuanto cuanta cuantos cuantas tengo tiene tienen hay para por con del las los una unos unas este esta estos estas sobre mis mio mi tus tu su sus me te le lo la de en el es son y o si no al se le les nos ' +
@@ -3339,16 +3341,18 @@ let iaPensando = false;
 function iaPalabras(q) {
   return fold(q).split(/[^a-z0-9@._-]+/i).filter(w => w.length > 2 && !IA_STOP.has(w));
 }
+function iaDiag(t) { const d = $('#iadiag'); if (!d) return; d.textContent = t || ''; d.classList.toggle('hidden', !t); }
 function iaCerrar() { const el = $('#ia'); if (el) el.classList.add('hidden'); }
+function iaEnNota() { const e = $('#editor'); return !!(e && !e.classList.contains('hidden')); }
 function iaAbrir() {
   const cfg = IACFG(); const el = $('#ia'); if (!el) return;
   if (!cfg || !cfg.url) { toast('Esta copia no trae el asistente'); return; }
-  const estilo = iaEstilo();
+  const estilo = iaEstilo(), enNota = iaEnNota();
   el.classList.remove('hidden');
   el.classList.toggle('ia-panel', estilo === 'panel');
   el.classList.toggle('ia-sheet', estilo === 'hoja');
-  $('#iatit').textContent = estilo === 'panel' ? 'Preguntar a esta nota' : 'Preguntar a Notas';
-  $('#iainput').placeholder = estilo === 'panel' ? 'Pregunta sobre esta nota...' : 'Pregunta sobre tus notas...';
+  $('#iatit').textContent = (estilo === 'panel' && enNota) ? 'Preguntar a esta nota' : 'Preguntar a Notas';
+  $('#iainput').placeholder = (estilo === 'panel' && enNota) ? 'Pregunta sobre esta nota...' : 'Pregunta sobre tus notas...';
   const i = $('#iainput'); if (i) setTimeout(() => { try { i.focus({preventScroll: true}); } catch (e) { try { i.focus(); } catch (e2) {} } }, 80);
 }
 function iaPinta(resp, nota, seccion, preg, pendiente) {
@@ -3365,30 +3369,39 @@ function iaPinta(resp, nota, seccion, preg, pendiente) {
     pi.classList.toggle('hidden', !nota);
   }
 }
-/* Las notas que van al asistente: la que esta abierta primero, despues las que
-   tienen las palabras de la pregunta, y de ultimo las mas recientes. Tope de 4. */
+/* Busca en TODAS las notas descifradas: puntua por palabras de la pregunta, con
+   el titulo valiendo mas que el cuerpo, y se queda con las cuatro mejores. Si la
+   pregunta no se parece a ninguna, manda la nota abierta y las mas recientes. */
 function iaNotasPara(pregunta) {
-  const pals = iaPalabras(pregunta), out = [], vistos = new Set();
-  const add = d => {
-    if (!d || vistos.has(d.id) || d.type !== 'note' || d.deleted || d._lk || isLocalDoc(d)) return;
-    const t = plain(d.html || ''); if (!t) return;
-    vistos.add(d.id); out.push({titulo: d.title || 'Sin título', texto: t});
-  };
-  add(S.cur);
-  const punt = [];
-  for (const d of S.docs.values()) {
-    if (d.type !== 'note' || d.deleted || d._lk || isLocalDoc(d)) continue;
-    const t = fold((d.title || '') + ' ' + plain(d.html || ''));
-    let p = 0; for (const w of pals) if (t.includes(w)) p += (fold(d.title || '').includes(w) ? 3 : 1);
+  const pals = iaPalabras(pregunta);
+  const todas = [...S.docs.values()].filter(d => d.type === 'note' && !d.deleted && !d._lk && !isLocalDoc(d));
+  const conTexto = [], punt = [];
+  for (const d of todas) {
+    const texto = plain(d.html || ''); if (!texto) continue;
+    conTexto.push(d);
+    const titulo = fold(d.title || ''), cuerpo = fold(texto);
+    let p = 0;
+    for (const w of pals) {
+      if (titulo.includes(w)) p += 5;
+      let n = 0, k = cuerpo.indexOf(w);
+      while (k >= 0 && n < 10) { n++; k = cuerpo.indexOf(w, k + w.length); }
+      p += n;
+    }
     if (p > 0) punt.push([p, d]);
   }
   punt.sort((a, b) => b[0] - a[0]);
-  for (const [, d] of punt) { if (out.length >= 4) break; add(d); }
-  if (out.length < 2) {
-    const recientes = [...S.docs.values()].filter(d => d.type === 'note' && !d.deleted && !d._lk).sort((a, b) => b.updated - a.updated);
-    for (const d of recientes) { if (out.length >= 3) break; add(d); }
+  let elegidas = punt.slice(0, 4).map(x => x[1]);
+  if (!elegidas.length) {
+    const abierta = S.cur && S.cur.type === 'note' && !S.cur.deleted && !isLocalDoc(S.cur) ? [S.cur] : [];
+    elegidas = abierta.concat(conTexto.slice().sort((a, b) => b.updated - a.updated).slice(0, 3));
   }
-  return out.slice(0, 4);
+  const out = [], vistos = new Set();
+  for (const d of elegidas) {
+    if (!d || vistos.has(d.id)) continue;
+    const texto = plain(d.html || ''); if (!texto) continue;
+    vistos.add(d.id); out.push({titulo: d.title || 'Sin título', texto, doc: d});
+  }
+  return {notas: out.slice(0, 4), total: conTexto.length};
 }
 /* La seccion de la nota donde esta la respuesta: el encabezado mas cercano por
    encima de la primera palabra de la pregunta. */
@@ -3407,29 +3420,42 @@ async function iaPreguntar() {
   if (iaPensando) return;
   const inp = $('#iainput'); const q = ((inp && inp.value) || '').trim();
   if (!q) { toast('Escribe la pregunta'); return; }
-  if (!isOnline()) { iaPinta('Sin internet: el asistente necesita conexión.', '', '', q); return; }
-  const notas = iaNotasPara(q);
-  if (!notas.length) { iaPinta('No encontré nada de eso en tus notas.', '', '', q); return; }
+  if (!isOnline()) { iaPinta('Sin internet: el asistente necesita conexión.', '', '', q); iaDiag('Sin conexión'); return; }
+  const {notas, total} = iaNotasPara(q);
+  const letras = notas.reduce((a, n) => a + n.texto.length, 0);
+  iaDiag('Busqué en ' + total + (total === 1 ? ' nota' : ' notas') + ' · mandé ' + notas.length + ' (' + letras + ' caracteres)');
+  if (!notas.length) { iaPinta('Todavía no hay notas con texto para buscar.', '', '', q); return; }
   iaPensando = true; iaPinta('Pensando…', '', '', q, true);
+  const ctl = new AbortController(); const reloj = setTimeout(() => ctl.abort(), 30000);
   try {
-    const r = await fetch(cfg.url, {method: 'POST', headers: {'content-type': 'application/json', 'x-token': cfg.token || ''}, body: JSON.stringify({pregunta: q, notas})});
+    const r = await fetch(cfg.url, {
+      method: 'POST',
+      headers: {'content-type': 'application/json', 'x-token': cfg.token || ''},
+      body: JSON.stringify({pregunta: q, notas: notas.map(n => ({titulo: n.titulo, texto: n.texto}))}),
+      signal: ctl.signal,
+    });
     let j = {}; try { j = await r.json(); } catch (e) {}
     if (!r.ok) {
       const cuota = !!j.cuota || r.status === 429;
-      iaPinta(cuota ? 'El asistente llegó al límite de hoy. Prueba más tarde.' : 'El asistente no contestó. Inténtalo otra vez.', '', '', q);
+      iaPinta(cuota ? 'El asistente llegó al límite de hoy. Busqué en ' + total + ' notas.' : 'El asistente no contestó esta vez. Busqué en ' + total + ' notas; prueba otra vez.', '', '', q);
       return;
     }
-    const citada = [...S.docs.values()].find(d => d.type === 'note' && !d.deleted && (d.title || 'Sin título') === (j.nota || ''));
-    let resp = String(j.respuesta || 'No supe qué contestar.');
+    let resp = String(j.respuesta || '').trim();
     resp = resp.replace(/\s*De esta nota:[\s\S]*$/i, '').trim();
-    iaPinta(resp || String(j.respuesta || ''), j.nota || '', iaSeccion(citada, q), q);
+    if (!resp) {
+      iaPinta('Busqué en ' + total + ' notas y no encontré la respuesta. Revisé: ' + notas.map(n => n.titulo).join(', ') + '.', '', '', q);
+      return;
+    }
+    const citada = notas.find(n => n.titulo === (j.nota || '')) || null;
+    iaPinta(resp, j.nota || '', citada ? iaSeccion(citada.doc, q) : '', q);
     if (inp) inp.value = '';
   } catch (e) {
-    iaPinta('No pude conectar con el asistente.', '', '', q);
-  } finally { iaPensando = false; }
+    const tarde = e && (e.name === 'AbortError' || e.name === 'TimeoutError');
+    iaPinta(tarde ? 'El asistente se tardó más de la cuenta. Busqué en ' + total + ' notas; prueba otra vez.' : 'No pude conectar con el asistente. Busqué en ' + total + ' notas.', '', '', q);
+  } finally { clearTimeout(reloj); iaPensando = false; }
 }
 (function iaEnganchar() {
-  const b = $('#iabtn'); if (b) b.onclick = e => { e.preventDefault(); iaAbrir(); };
+  document.querySelectorAll('[data-ia]').forEach(b => { b.onclick = e => { e.preventDefault(); iaAbrir(); }; });
   const c = $('#iaclose'); if (c) c.onclick = iaCerrar;
   const en = $('#iaenviar'); if (en) en.onclick = e => { e.preventDefault(); iaPreguntar(); };
   const i = $('#iainput');

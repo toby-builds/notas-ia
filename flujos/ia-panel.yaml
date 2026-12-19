@@ -1,6 +1,5 @@
-# El asistente de IA con el panel encima de la nota: se elige en Ajustes, se crea
-# una nota con el texto de prueba, se toca la chispa, se pregunta y se espera la
-# respuesta con su "De esta nota".
+# El asistente con el panel encima de la nota, y la prueba que importa: la
+# respuesta esta en OTRA nota, no en la que esta abierta.
 appId: com.toby.notas.ia
 ---
 - launchApp:
@@ -24,25 +23,45 @@ appId: com.toby.notas.ia
 - tapOn: "Ajustes"
 - tapOn: "Asistente de IA.*"
 - tapOn: "Encima de la nota"
-- takeScreenshot: 02-ajustes-panel
 - tapOn: "Nueva nota"
 - extendedWaitUntil:
     visible: "Título"
     timeout: 20000
 - tapOn: "Título"
-- inputText: "Suscripciones de prueba"
+- inputText: "Cloudflare cuenta y dominio"
 - tapOn:
     point: "50%,45%"
-- inputText: "Ente Photos: plan gratis, 20 GB en total. Uso 10 GB y me quedan 10 GB libres. Enpass 6.857 pesos al mes. Todoist 17.228 pesos al mes."
-- takeScreenshot: 03-nota
+- inputText: "Tengo el dominio miemmanuel.com en Cloudflare, con el correo a registro@miemmanuel.com. DNS y WAF en la zona. R2 para respaldos."
+- tapOn: "Volver a la lista"
+- extendedWaitUntil:
+    visible: "Nueva nota"
+    timeout: 20000
+- tapOn: "Nueva nota"
+- extendedWaitUntil:
+    visible: "Título"
+    timeout: 20000
+- tapOn: "Título"
+- inputText: "Mi sistema de alias"
+- tapOn:
+    point: "50%,45%"
+- inputText: "Un alias por categoria, todos caen en registro@miemmanuel.com. Redes: REDES 01, activo. Compras: COMPRAS 01, activo. Bancos: BANCOS 01, activo. Registro: REGISTRO 01, activo. Suscripciones: SUSCRIPCIONES 01, activo. Trabajo: TRABAJO 01, activo. Otros: OTROS 01, activo."
+- tapOn: "Volver a la lista"
+- extendedWaitUntil:
+    visible: "Cloudflare cuenta y dominio"
+    timeout: 20000
+- tapOn: "Cloudflare cuenta y dominio"
+- extendedWaitUntil:
+    visible: "Preguntarle a la IA"
+    timeout: 20000
+- takeScreenshot: 02-nota-abierta
 - tapOn: "Preguntarle a la IA"
 - extendedWaitUntil:
     visible: "Preguntar a esta nota"
     timeout: 20000
 - tapOn: "Pregunta sobre esta nota..."
-- inputText: "Cuanto espacio me queda en Ente"
+- inputText: "Cuantos alias tengo y en que estado estan"
 - tapOn: "Enviar la pregunta"
 - extendedWaitUntil:
-    visible: "De esta nota:.*"
+    visible: "De esta nota: Mi sistema de alias.*"
     timeout: 90000
-- takeScreenshot: 04-panel-respuesta
+- takeScreenshot: 03-panel-otra-nota

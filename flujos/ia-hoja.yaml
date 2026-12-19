@@ -1,5 +1,5 @@
-# La misma pregunta con el asistente como hoja que sube desde abajo: se cambia en
-# Ajustes y se vuelve a preguntar sobre la misma nota.
+# La hoja desde abajo y el boton de la chispa en la pantalla de Carpetas: se
+# pregunta sin abrir ninguna nota, sobre todas.
 appId: com.toby.notas.ia
 ---
 - tapOn: "Cerrar el asistente"
@@ -11,23 +11,16 @@ appId: com.toby.notas.ia
 - tapOn: "Ajustes"
 - tapOn: "Asistente de IA.*"
 - tapOn: "Hoja desde abajo"
-- tapOn: "Notas"
-- extendedWaitUntil:
-    visible: "Suscripciones de prueba"
-    timeout: 20000
-- tapOn: "Suscripciones de prueba"
-- extendedWaitUntil:
-    visible: "Preguntarle a la IA"
-    timeout: 20000
-- tapOn: "Preguntarle a la IA"
+- tapOn:
+    point: "92%,4%"
 - extendedWaitUntil:
     visible: "Preguntar a Notas"
     timeout: 20000
-- takeScreenshot: 05-hoja-vacia
+- takeScreenshot: 04-hoja-carpetas
 - tapOn: "Pregunta sobre tus notas..."
-- inputText: "Cuanto espacio me queda en Ente"
+- inputText: "Cuantos alias tengo y en que estado estan"
 - tapOn: "Enviar la pregunta"
 - extendedWaitUntil:
-    visible: "De esta nota:.*"
+    visible: "De esta nota: Mi sistema de alias.*"
     timeout: 90000
-- takeScreenshot: 06-hoja-respuesta
+- takeScreenshot: 05-hoja-otra-nota
