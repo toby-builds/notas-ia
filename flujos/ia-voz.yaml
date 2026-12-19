@@ -10,7 +10,7 @@ appId: com.toby.notas.ia
     timeout: 20000
 - tapOn: "Preguntar hablando"
 - extendedWaitUntil:
-    visible: ".*alias tengo.*"
+    visible: "¿Cuántos alias tengo.*"
     timeout: 90000
 - extendedWaitUntil:
     visible: "De esta nota: Mi sistema de alias.*"
