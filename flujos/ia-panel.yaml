@@ -1,5 +1,5 @@
-# El asistente con el panel encima de la nota, y la prueba que importa: la
-# respuesta esta en OTRA nota, no en la que esta abierta.
+# Panel encima de la nota, y la prueba que importa: la respuesta esta en OTRA
+# nota. Nota 1 Cloudflare (no habla de alias), nota 2 los alias de SimpleLogin.
 appId: com.toby.notas.ia
 ---
 - launchApp:
@@ -23,6 +23,10 @@ appId: com.toby.notas.ia
 - tapOn: "Ajustes"
 - tapOn: "Asistente de IA.*"
 - tapOn: "Encima de la nota"
+- tapOn: "Notas"
+- extendedWaitUntil:
+    visible: "Nueva nota"
+    timeout: 20000
 - tapOn: "Nueva nota"
 - extendedWaitUntil:
     visible: "Título"
@@ -34,7 +38,7 @@ appId: com.toby.notas.ia
 - inputText: "Tengo el dominio miemmanuel.com en Cloudflare, con el correo a registro@miemmanuel.com. DNS y WAF en la zona. R2 para respaldos."
 - tapOn: "Volver a la lista"
 - extendedWaitUntil:
-    visible: "Nueva nota"
+    visible: "Cloudflare cuenta y dominio"
     timeout: 20000
 - tapOn: "Nueva nota"
 - extendedWaitUntil:
@@ -47,7 +51,7 @@ appId: com.toby.notas.ia
 - inputText: "Un alias por categoria, todos caen en registro@miemmanuel.com. Redes: REDES 01, activo. Compras: COMPRAS 01, activo. Bancos: BANCOS 01, activo. Registro: REGISTRO 01, activo. Suscripciones: SUSCRIPCIONES 01, activo. Trabajo: TRABAJO 01, activo. Otros: OTROS 01, activo."
 - tapOn: "Volver a la lista"
 - extendedWaitUntil:
-    visible: "Cloudflare cuenta y dominio"
+    visible: "Mi sistema de alias"
     timeout: 20000
 - tapOn: "Cloudflare cuenta y dominio"
 - extendedWaitUntil:
@@ -64,4 +68,5 @@ appId: com.toby.notas.ia
 - extendedWaitUntil:
     visible: "De esta nota: Mi sistema de alias.*"
     timeout: 90000
+- assertVisible: "Busqué en .*"
 - takeScreenshot: 03-panel-otra-nota

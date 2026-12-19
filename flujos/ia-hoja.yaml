@@ -1,5 +1,5 @@
-# La hoja desde abajo y el boton de la chispa en la pantalla de Carpetas: se
-# pregunta sin abrir ninguna nota, sobre todas.
+# Hoja desde abajo y el boton de la chispa en la pantalla de Carpetas: se pregunta
+# sin abrir ninguna nota, sobre todas.
 appId: com.toby.notas.ia
 ---
 - tapOn: "Cerrar el asistente"
@@ -22,4 +22,5 @@ appId: com.toby.notas.ia
 - extendedWaitUntil:
     visible: "De esta nota: Mi sistema de alias.*"
     timeout: 90000
+- assertVisible: "Busqué en .*"
 - takeScreenshot: 05-hoja-otra-nota
