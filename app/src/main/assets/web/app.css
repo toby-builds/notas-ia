@@ -520,7 +520,7 @@ body.tbedit #panel{display:none!important}
    Dos formas, las dos aprobadas: panel encima de la nota y hoja que sube desde
    abajo. Se elige en Ajustes. El boton es la chispa ambar, chiquita, arriba a
    la derecha: no estorba el titulo. */
-.iabtn{flex:none;width:34px;height:34px;border-radius:11px;background:transparent;border:1px solid color-mix(in srgb,var(--a) 55%,transparent);display:flex;align-items:center;justify-content:center;margin:0 4px 0 0}
+.iabtn{flex:none;width:34px;height:34px;border-radius:11px;background:transparent;border:1px solid rgba(227,176,13,.55);display:flex;align-items:center;justify-content:center;margin:0 4px 0 0}
 .iabtn svg{width:18px;height:18px;fill:var(--a);stroke:none}
 .iabtn:active{background:var(--tint)}
 #ia{position:absolute;z-index:40;background:var(--card);color:var(--ink);box-shadow:0 14px 44px #0000002e,0 0 0 1px #0000000a;display:flex;flex-direction:column;overflow:hidden}
