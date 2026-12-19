@@ -1,0 +1,43 @@
+# El asistente de IA en la copia de prueba: nota nueva con el texto de prueba,
+# el boton de la chispa, la pregunta y la respuesta con su "De esta nota".
+appId: com.toby.notas.ia
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Contraseña"
+    timeout: 90000
+- tapOn: "Contraseña"
+- inputText: "ClavePrueba2026"
+- tapOn: "Desbloquear"
+- extendedWaitUntil:
+    visible: "Repite la contraseña"
+    timeout: 30000
+- tapOn: "Repite la contraseña"
+- inputText: "ClavePrueba2026"
+- tapOn: "Desbloquear"
+- extendedWaitUntil:
+    visible: "Carpetas"
+    timeout: 60000
+- takeScreenshot: 01-carpetas
+- tapOn: "Nueva nota"
+- extendedWaitUntil:
+    visible: "Título"
+    timeout: 20000
+- tapOn: "Título"
+- inputText: "Suscripciones de prueba"
+- tapOn:
+    point: "50%,45%"
+- inputText: "Ente Photos: plan gratis, 20 GB en total. Uso 10 GB y me quedan 10 GB libres. Enpass 6.857 pesos al mes. Todoist 17.228 pesos al mes."
+- takeScreenshot: 02-nota
+- tapOn: "Preguntarle a la IA"
+- extendedWaitUntil:
+    visible: "Preguntar a esta nota"
+    timeout: 20000
+- tapOn: "Pregunta sobre esta nota..."
+- inputText: "Cuanto espacio me queda en Ente"
+- tapOn: "Enviar la pregunta"
+- extendedWaitUntil:
+    visible: "De esta nota"
+    timeout: 90000
+- takeScreenshot: 03-panel-respuesta

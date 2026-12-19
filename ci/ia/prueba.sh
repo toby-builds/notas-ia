@@ -1,0 +1,33 @@
+#!/bin/bash
+# Prueba del asistente de IA en el emulador: nota nueva, chispa, pregunta y
+# respuesta. Deja las capturas y el registro en evidencia/.
+set -uo pipefail
+APP="${APP_ID:-com.toby.notas.ia}"
+EV="${EVIDENCIA:-evidencia}"
+mkdir -p "$EV"
+anota() { echo "$*" | tee -a "$EV/registro.txt"; }
+cap() { adb exec-out screencap -p > "$EV/$1.png" 2>/dev/null; anota "captura $1 ($(stat -c%s "$EV/$1.png" 2>/dev/null || echo 0) bytes)"; }
+anota "arranca $(date -u)"
+adb wait-for-device
+adb shell settings put global window_animation_scale 0 > /dev/null 2>&1
+adb shell settings put global transition_animation_scale 0 > /dev/null 2>&1
+adb shell settings put global animator_duration_scale 0 > /dev/null 2>&1
+adb shell settings put global hide_error_dialogs 1 > /dev/null 2>&1
+if ! adb install -r apk/notas-ia-emulador.apk; then anota "no se pudo instalar"; exit 1; fi
+adb logcat -c > /dev/null 2>&1 || true
+if ( cd "$EV" && timeout 480 maestro test ../flujos/ia-panel.yaml ) > "$EV/maestro-panel.log" 2>&1; then
+  anota "FLUJO PANEL OK"
+else
+  anota "FLUJO PANEL FALLO"
+fi
+if ( cd "$EV" && timeout 300 maestro test ../flujos/ia-hoja.yaml ) > "$EV/maestro-hoja.log" 2>&1; then
+  anota "FLUJO HOJA OK"
+else
+  anota "FLUJO HOJA FALLO"
+fi
+tail -c 4000 "$EV/maestro-panel.log" >> "$EV/registro.txt" 2>/dev/null || true
+tail -c 4000 "$EV/maestro-hoja.log" >> "$EV/registro.txt" 2>/dev/null || true
+find "$HOME/.maestro/tests" -name '*.png' -newermt '-40 minutes' -exec cp {} "$EV"/ \; 2>/dev/null || true
+cap 99-final
+anota "contenido: $(ls "$EV" | tr '\n' ' ')"
+anota "fin"

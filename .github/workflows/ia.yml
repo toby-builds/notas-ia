@@ -1,0 +1,149 @@
+name: Prueba del asistente en el emulador
+
+# Compila la copia del emulador (servidor vacio: la app crea una cuenta local y
+# no toca el servidor de Toby), instala, y con Maestro escribe una nota, abre la
+# chispa, pregunta y espera la respuesta. Deja las capturas y el registro en la
+# rama ia-evidencia.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ia:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Traer el codigo
+        uses: actions/checkout@v5
+
+      - name: Preparar Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar el SDK de Android
+        uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+
+      - name: Instalar la plataforma y las build-tools
+        run: |
+          SDKM=$(command -v sdkmanager || printf '%s/cmdline-tools/latest/bin/sdkmanager' "$ANDROID_HOME")
+          test -x "$SDKM"
+          "$SDKM" 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0'
+
+      - name: Llave de firma
+        env:
+          FIRMA_B64: ${{ secrets.ANDROID_SIGNING_B64 }}
+        run: |
+          set -e
+          if [ -z "${FIRMA_B64:-}" ]; then
+            echo "Falta el secreto ANDROID_SIGNING_B64 en este repositorio." >&2
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/firma"
+          printf '%s' "$FIRMA_B64" | base64 -d > "$RUNNER_TEMP/firma/firma.tar.gz"
+          tar xzf "$RUNNER_TEMP/firma/firma.tar.gz" -C "$RUNNER_TEMP/firma"
+          {
+            echo "storeFile=$RUNNER_TEMP/firma/llave.jks"
+            echo "storePassword=$(cat "$RUNNER_TEMP/firma/pass.txt")"
+            echo "keyAlias=$(cat "$RUNNER_TEMP/firma/alias.txt")"
+            echo "keyPassword=$(cat "$RUNNER_TEMP/firma/pass.txt")"
+          } > keystore.properties
+
+      # Servidor vacio (cuenta local en el emulador) pero el asistente si: es lo
+      # unico que se prueba aqui. El token entra desde el secreto.
+      - name: Configuracion del emulador
+        env:
+          IA_TOKEN: ${{ secrets.IA_TOKEN }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, os
+          cfg = {
+            "server": "",
+            "setup": "",
+            "ia": {"url": "https://notas-ia.avisos-prueba-zs2gdg.workers.dev/preguntar", "token": os.environ.get("IA_TOKEN", "")},
+          }
+          open("app/src/main/assets/web/config.js", "w").write("window.NOTAS_CONFIG = window.NOTAS_CONFIG || " + json.dumps(cfg) + ";\n")
+          print(open("app/src/main/assets/web/config.js").read().replace(os.environ.get("IA_TOKEN", "x"), "***"))
+          PY
+
+      - name: Compilar la copia del emulador
+        run: |
+          set -o pipefail
+          bash ./gradlew --no-daemon :app:assembleRelease 2>&1 | tee build.log
+          mkdir -p apk
+          cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" apk/notas-ia-emulador.apk
+          ls -l apk
+
+      - name: Dejar el registro de la compilacion
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f build.log ]; then
+            rm -rf "$RUNNER_TEMP/logs" && mkdir -p "$RUNNER_TEMP/logs"
+            tail -c 200000 build.log > "$RUNNER_TEMP/logs/build.log" || true
+            cd "$RUNNER_TEMP/logs"
+            git init -q -b ia-build
+            git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
+            git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "Registro de la compilacion del emulador"
+            git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ia-build || true
+          fi
+
+      - name: Preparar la evidencia
+        run: |
+          mkdir -p evidencia
+          {
+            echo "workspace: $GITHUB_WORKSPACE"
+            echo "hora: $(date -u)"
+            echo "rama: $GITHUB_REF  commit: $GITHUB_SHA"
+          } > evidencia/registro.txt
+          ls -l apk >> evidencia/registro.txt
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          if test -c /dev/kvm; then sudo chmod 666 /dev/kvm; fi
+          ls -l /dev/kvm
+
+      - name: Instalar Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Emulador, nota y asistente
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: |
+            export PATH="$HOME/.maestro/bin:$PATH"
+            bash ci/ia/prueba.sh
+
+      - name: Dejar el resultado en la rama ia-evidencia
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          rm -rf "$RUNNER_TEMP/rama" && mkdir -p "$RUNNER_TEMP/rama"
+          cp -r evidencia/* "$RUNNER_TEMP/rama/" 2>/dev/null || true
+          printf 'Prueba del asistente de IA en el emulador, corrida %s.\n' "$GITHUB_RUN_ID" > "$RUNNER_TEMP/rama/LEEME.txt"
+          cd "$RUNNER_TEMP/rama"
+          git init -q -b ia-evidencia
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' add -A
+          git -c user.name='toby-builds' -c user.email='370488376+toby-builds@users.noreply.github.com' commit -qm "Prueba del asistente de IA"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ia-evidencia

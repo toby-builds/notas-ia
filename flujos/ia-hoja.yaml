@@ -1,0 +1,33 @@
+# La misma pregunta con el asistente como hoja que sube desde abajo: se cambia en
+# Ajustes y se vuelve a preguntar sobre la misma nota.
+appId: com.toby.notas.ia
+---
+- tapOn: "Cerrar el asistente"
+- tapOn: "Volver a la lista"
+- tapOn: "Volver a carpetas"
+- extendedWaitUntil:
+    visible: "Ajustes"
+    timeout: 20000
+- tapOn: "Ajustes"
+- tapOn: "Asistente de IA.*"
+- takeScreenshot: 04-ajustes
+- tapOn: "Notas"
+- extendedWaitUntil:
+    visible: "Suscripciones de prueba"
+    timeout: 20000
+- tapOn: "Suscripciones de prueba"
+- extendedWaitUntil:
+    visible: "Preguntarle a la IA"
+    timeout: 20000
+- tapOn: "Preguntarle a la IA"
+- extendedWaitUntil:
+    visible: "Preguntar a Notas"
+    timeout: 20000
+- takeScreenshot: 05-hoja-vacia
+- tapOn: "Pregunta sobre tus notas..."
+- inputText: "Cuanto espacio me queda en Ente"
+- tapOn: "Enviar la pregunta"
+- extendedWaitUntil:
+    visible: "De esta nota"
+    timeout: 90000
+- takeScreenshot: 06-hoja-respuesta
