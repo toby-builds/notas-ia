@@ -37,6 +37,18 @@ else
   anota "FLUJO VOZ FALLO"
 fi
 tail -c 4000 "$EV/maestro-voz.log" >> "$EV/registro.txt" 2>/dev/null || true
+if ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 300 maestro test ../flujos/ia-accion.yaml ) > "$EV/maestro-accion.log" 2>&1; then
+  anota "FLUJO ACCION OK"
+else
+  anota "FLUJO ACCION FALLO"
+fi
+tail -c 3000 "$EV/maestro-accion.log" >> "$EV/registro.txt" 2>/dev/null || true
+if ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 300 maestro test ../flujos/ia-abrir.yaml ) > "$EV/maestro-abrir.log" 2>&1; then
+  anota "FLUJO ABRIR OK"
+else
+  anota "FLUJO ABRIR FALLO"
+fi
+tail -c 3000 "$EV/maestro-abrir.log" >> "$EV/registro.txt" 2>/dev/null || true
 tail -c 4000 "$EV/maestro-panel.log" >> "$EV/registro.txt" 2>/dev/null || true
 tail -c 4000 "$EV/maestro-hoja.log" >> "$EV/registro.txt" 2>/dev/null || true
 find "$HOME/.maestro/tests" -name '*.png' -newermt '-40 minutes' -exec cp {} "$EV"/ \; 2>/dev/null || true

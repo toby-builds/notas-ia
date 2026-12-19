@@ -1,0 +1,20 @@
+# Tocar la respuesta abre la nota de la que salio y marca el trozo.
+appId: com.toby.notas.ia
+---
+- tapOn: "Cerrar el asistente"
+- tapOn: "Preguntarle a la IA"
+- extendedWaitUntil:
+    visible: "Preguntar a Notas"
+    timeout: 20000
+- tapOn: "Pregunta sobre tus notas..."
+- inputText: "Cuantos alias tengo"
+- tapOn: "Enviar la pregunta"
+- extendedWaitUntil:
+    visible: "De esta nota: Mi sistema de alias.*"
+    timeout: 90000
+- takeScreenshot: 09-antes-de-tocar
+- tapOn: "De esta nota: Mi sistema de alias.*"
+- extendedWaitUntil:
+    visible: "Mi sistema de alias"
+    timeout: 20000
+- takeScreenshot: 10-nota-abierta

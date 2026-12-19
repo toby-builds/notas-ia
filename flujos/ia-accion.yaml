@@ -1,0 +1,21 @@
+# Que ademas de contestar haga: se pide un recordatorio por texto y la tarjeta
+# ofrece crearlo. Se toca Crear y se comprueba que quedo creado.
+appId: com.toby.notas.ia
+---
+- tapOn: "Cerrar el asistente"
+- tapOn: "Preguntarle a la IA"
+- extendedWaitUntil:
+    visible: "Preguntar a Notas"
+    timeout: 20000
+- tapOn: "Pregunta sobre tus notas..."
+- inputText: "Recuerdame llamar al banco manana a las 10"
+- tapOn: "Enviar la pregunta"
+- extendedWaitUntil:
+    visible: "Recordatorio: Llamar al banco.*"
+    timeout: 90000
+- takeScreenshot: 07-accion
+- tapOn: "Crear"
+- extendedWaitUntil:
+    visible: "Creado: Llamar al banco.*"
+    timeout: 60000
+- takeScreenshot: 08-creado

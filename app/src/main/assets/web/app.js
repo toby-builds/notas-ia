@@ -3343,6 +3343,34 @@ function iaPalabras(q) {
 }
 function iaDiag(t) { const d = $('#iadiag'); if (!d) return; d.textContent = t || ''; d.classList.toggle('hidden', !t); }
 function iaCerrar() { const el = $('#ia'); if (el) el.classList.add('hidden'); }
+let iaCitada = null;
+function iaAccion(a) {
+  const el = $('#iaaccion'); if (!el) return;
+  el.innerHTML = '';
+  if (!a) { el.classList.add('hidden'); return; }
+  const c = document.createElement('div'); c.className = 'iacard';
+  const t = document.createElement('div'); t.className = 'iacard-t';
+  t.textContent = (a.tipo === 'recordatorio' ? 'Recordatorio' : 'Evento') + ': ' + a.titulo + ' · ' + (a.cuandoTexto || a.cuando);
+  const b = document.createElement('button'); b.className = 'iacard-b'; b.textContent = 'Crear';
+  b.onclick = () => iaCrear(a, b, t);
+  c.appendChild(t); c.appendChild(b); el.appendChild(c); el.classList.remove('hidden');
+}
+async function iaCrear(a, b, t) {
+  const cfg = IACFG(); if (!cfg || !cfg.url) return;
+  b.disabled = true; b.textContent = 'Creando…';
+  try {
+    const r = await fetch(String(cfg.url).replace(/\/preguntar$/, '/crear'), {
+      method: 'POST',
+      headers: {'content-type': 'application/json', 'x-token': cfg.token || ''},
+      body: JSON.stringify({tipo: a.tipo, titulo: a.titulo, cuando: a.cuando}),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) { b.disabled = false; b.textContent = 'Reintentar'; t.textContent = 'No se pudo crear. Prueba otra vez.'; return; }
+    b.remove();
+    t.textContent = 'Creado: ' + a.titulo + ' · ' + (a.cuandoTexto || a.cuando);
+    toast(a.tipo === 'recordatorio' ? 'Recordatorio creado' : 'Evento creado');
+  } catch (e) { b.disabled = false; b.textContent = 'Reintentar'; }
+}
 function iaEnNota() { const e = $('#editor'); return !!(e && !e.classList.contains('hidden')); }
 function iaAbrir() {
   const cfg = IACFG(); const el = $('#ia'); if (!el) return;
@@ -3361,6 +3389,7 @@ function iaPinta(resp, nota, seccion, preg, pendiente) {
   if (re) { re.textContent = resp; re.classList.toggle('pend', !!pendiente); }
   if (pi) {
     pi.innerHTML = '';
+    pi.classList.toggle('tap', !!nota);
     if (nota) {
       pi.append('De esta nota: ');
       const b = document.createElement('b'); b.textContent = nota; pi.append(b);
@@ -3438,7 +3467,7 @@ async function iaPreguntar() {
   const letras = notas.reduce((a, n) => a + n.texto.length, 0);
   iaDiag('Busqué en ' + total + (total === 1 ? ' nota' : ' notas') + ' · mandé ' + notas.length + ' trozo' + (notas.length === 1 ? '' : 's') + ' (' + letras + ' caracteres)');
   if (!notas.length) { iaPinta('Todavía no hay notas con texto para buscar.', '', '', q); return; }
-  iaPensando = true; iaPinta('Pensando…', '', '', q, true);
+  iaPensando = true; iaAccion(null); iaCitada = null; iaPinta('Pensando…', '', '', q, true);
   const ctl = new AbortController(); const reloj = setTimeout(() => ctl.abort(), 30000);
   try {
     const r = await fetch(cfg.url, {
@@ -3460,7 +3489,9 @@ async function iaPreguntar() {
       return;
     }
     const citada = notas.find(n => n.titulo === (j.nota || '')) || null;
+    iaCitada = citada ? {doc: citada.doc, frase: q} : null;
     iaPinta(resp, j.nota || '', citada ? iaSeccion(citada.doc, q) : '', q);
+    iaAccion(j.accion || null);
     if (inp) inp.value = '';
   } catch (e) {
     const tarde = e && (e.name === 'AbortError' || e.name === 'TimeoutError');
@@ -3526,6 +3557,14 @@ async function iaTranscribir(blob) {
 (function iaEnganchar() {
   document.querySelectorAll('[data-ia]').forEach(b => { b.onclick = e => { e.preventDefault(); iaAbrir(); }; });
   const c = $('#iaclose'); if (c) c.onclick = iaCerrar;
+  const pi = $('#iapie'); if (pi) pi.onclick = () => {
+    if (!iaCitada) return;
+    const d = iaCitada.doc, frase = iaCitada.frase;
+    iaCerrar();
+    S.hl = (iaPalabras(frase)[0] || '');
+    openNote(d.id);
+    setTimeout(() => { if (S.hl) highlightHits(S.hl); }, 200);
+  };
   const en = $('#iaenviar'); if (en) en.onclick = e => { e.preventDefault(); iaPreguntar(); };
   const mi = $('#iamic'); if (mi) mi.onclick = e => { e.preventDefault(); iaMicrofono(); };
   const i = $('#iainput');

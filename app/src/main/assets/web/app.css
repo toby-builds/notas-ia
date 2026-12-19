@@ -547,3 +547,9 @@ body.tbedit #panel{display:none!important}
 #iamic svg{width:17px;height:18px}
 #iamic.on{background:var(--red);color:#fff;animation:iamicp 1.1s ease-in-out infinite}
 @keyframes iamicp{50%{box-shadow:0 0 0 7px rgba(255,59,48,.22)}}
+#iaaccion{margin-top:10px}
+.iacard{display:flex;align-items:center;gap:10px;background:var(--tint);border-radius:14px;padding:10px 12px}
+.iacard-t{flex:1;font-size:13px;line-height:1.3}
+.iacard-b{flex:none;background:var(--a);color:#1c1c1e;font-weight:700;font-size:13px;padding:8px 14px;border-radius:12px}
+.iacard-b:disabled{opacity:.6}
+#iapie.tap{color:var(--a)}
