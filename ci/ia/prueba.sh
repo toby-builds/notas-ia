@@ -14,6 +14,8 @@ adb shell settings put global transition_animation_scale 0 > /dev/null 2>&1
 adb shell settings put global animator_duration_scale 0 > /dev/null 2>&1
 adb shell settings put global hide_error_dialogs 1 > /dev/null 2>&1
 if ! adb install -r apk/notas-ia-emulador.apk; then anota "no se pudo instalar"; exit 1; fi
+# Audio de prueba para el microfono: una pregunta dicha en espanol.
+adb push ci/audio/pregunta-voz.mp3 /sdcard/Android/data/com.toby.notas.ia/files/nota-prueba > /dev/null 2>&1 || anota "no se pudo dejar el audio de prueba"
 adb logcat -c > /dev/null 2>&1 || true
 if ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 480 maestro test ../flujos/ia-panel.yaml ) > "$EV/maestro-panel.log" 2>&1; then
   anota "FLUJO PANEL OK"
@@ -25,6 +27,12 @@ if ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 300 maestro test ../flujos/i
 else
   anota "FLUJO HOJA FALLO"
 fi
+if ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 300 maestro test ../flujos/ia-voz.yaml ) > "$EV/maestro-voz.log" 2>&1; then
+  anota "FLUJO VOZ OK"
+else
+  anota "FLUJO VOZ FALLO"
+fi
+tail -c 4000 "$EV/maestro-voz.log" >> "$EV/registro.txt" 2>/dev/null || true
 tail -c 4000 "$EV/maestro-panel.log" >> "$EV/registro.txt" 2>/dev/null || true
 tail -c 4000 "$EV/maestro-hoja.log" >> "$EV/registro.txt" 2>/dev/null || true
 find "$HOME/.maestro/tests" -name '*.png' -newermt '-40 minutes' -exec cp {} "$EV"/ \; 2>/dev/null || true

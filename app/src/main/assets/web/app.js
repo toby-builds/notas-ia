@@ -3467,10 +3467,67 @@ async function iaPreguntar() {
     iaPinta(tarde ? 'El asistente se tardó más de la cuenta. Busqué en ' + total + ' notas; prueba otra vez.' : 'No pude conectar con el asistente. Busqué en ' + total + ' notas.', '', '', q);
   } finally { clearTimeout(reloj); iaPensando = false; }
 }
+/* La pregunta por voz: se graba con el mismo microfono de las notas de voz, se
+   pasa a WAV 16 kHz y se transcribe en el worker (Whisper). El texto cae en el
+   campo y la pregunta sale sola. Nada de audio se guarda. */
+let iaRec = null, iaStream = null;
+function iaMicOn(on) { const b = $('#iamic'); if (b) b.classList.toggle('on', !!on); }
+async function iaMicrofono() {
+  const cfg = IACFG(); if (!cfg || !cfg.url || iaPensando) return;
+  if (iaRec) { try { iaRec.stop(); } catch (e) {} return; }
+  let prueba = '';
+  try { if (window.AndroidBridge && AndroidBridge.audioPrueba) prueba = AndroidBridge.audioPrueba() || ''; } catch (e) {}
+  if (prueba) { iaTranscribir(new Blob([unb64(prueba)])); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+  catch (e) { toast('Sin permiso de micrófono'); return; }
+  iaStream = stream;
+  const mt = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+  const chunks = [];
+  iaRec = new MediaRecorder(stream, mt ? {mimeType: mt, audioBitsPerSecond: 32000} : {});
+  iaRec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  iaRec.onstop = () => {
+    iaMicOn(false);
+    try { if (iaStream) iaStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+    iaStream = null; iaRec = null;
+    const blob = new Blob(chunks, {type: mt || 'audio/webm'});
+    if (blob.size) iaTranscribir(blob);
+  };
+  iaRec.start(); iaMicOn(true);
+  iaDiag('Escuchando… toca otra vez para parar');
+  setTimeout(() => { if (iaRec) { try { iaRec.stop(); } catch (e) {} } }, 30000);
+}
+async function iaTranscribir(blob) {
+  const cfg = IACFG(); if (!cfg || !cfg.url) return;
+  const url = String(cfg.url).replace(/\/preguntar$/, '/transcribir');
+  iaDiag('Transcribiendo lo que dijiste…');
+  try {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let wav = bytes;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ac = new AC(); const audio = await ac.decodeAudioData(bytes.buffer.slice(0));
+      try { ac.close(); } catch (e) {}
+      const sr = 16000, n = Math.max(1, Math.ceil(audio.duration * sr));
+      const off = new OfflineAudioContext(1, n, sr);
+      const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start(0);
+      wav = txWavDe((await off.startRendering()).getChannelData(0), 0, n);
+    } catch (e) { /* si no se puede convertir, se manda tal cual */ }
+    const r = await fetch(url, {method: 'POST', headers: {'content-type': 'audio/wav', 'x-token': cfg.token || ''}, body: wav});
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    const texto = String(j.text || '').trim();
+    if (!r.ok || !texto) { iaDiag(''); iaPinta('No pude entender el audio. Prueba otra vez o escríbelo.', '', '', ''); return; }
+    const inp = $('#iainput'); if (inp) inp.value = texto;
+    iaPreguntar();
+  } catch (e) {
+    iaDiag(''); iaPinta('No pude entender el audio. Prueba otra vez o escríbelo.', '', '', '');
+  }
+}
 (function iaEnganchar() {
   document.querySelectorAll('[data-ia]').forEach(b => { b.onclick = e => { e.preventDefault(); iaAbrir(); }; });
   const c = $('#iaclose'); if (c) c.onclick = iaCerrar;
   const en = $('#iaenviar'); if (en) en.onclick = e => { e.preventDefault(); iaPreguntar(); };
+  const mi = $('#iamic'); if (mi) mi.onclick = e => { e.preventDefault(); iaMicrofono(); };
   const i = $('#iainput');
   if (i) i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); iaPreguntar(); } });
   const bl = $('#backlist'); if (bl) bl.addEventListener('click', iaCerrar);

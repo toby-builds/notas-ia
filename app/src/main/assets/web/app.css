@@ -543,3 +543,7 @@ body.tbedit #panel{display:none!important}
 #iainput{flex:1;border:0;border-radius:20px;background:var(--field);color:var(--ink);padding:11px 16px;font-size:15px;outline:0;min-width:0}
 #iaenviar{flex:none;width:36px;height:36px;border-radius:50%;background:var(--a);color:#1c1c1e;display:flex;align-items:center;justify-content:center}
 #iaenviar svg{width:18px;height:18px}
+#iamic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--field);color:var(--ink);display:flex;align-items:center;justify-content:center}
+#iamic svg{width:17px;height:18px}
+#iamic.on{background:var(--red);color:#fff;animation:iamicp 1.1s ease-in-out infinite}
+@keyframes iamicp{50%{box-shadow:0 0 0 7px rgba(255,59,48,.22)}}

@@ -339,7 +339,7 @@ public class MainActivity extends android.app.Activity {
         @android.webkit.JavascriptInterface
         public java.lang.String audioPrueba() {
             try {
-                if (!app.avisos.notas.MainActivity.this.getPackageName().endsWith(".prueba")) {
+                if (!(app.avisos.notas.MainActivity.this.getPackageName().endsWith(".prueba") || app.avisos.notas.MainActivity.this.getPackageName().endsWith(".ia"))) {
                     return "";
                 }
                 java.io.File f = new java.io.File(app.avisos.notas.MainActivity.this.getExternalFilesDir(null), "nota-prueba");
