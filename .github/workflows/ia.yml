@@ -7,6 +7,11 @@ name: Prueba del asistente en el emulador
 
 on:
   workflow_dispatch:
+    inputs:
+      solo:
+        description: 'Correr solo un flujo (panel, hoja, voz, accion, abrir)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -131,6 +136,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: |
             export PATH="$HOME/.maestro/bin:$PATH"
+            export SOLO="${{ inputs.solo }}"
             bash ci/ia/prueba.sh
 
       - name: Dejar el resultado en la rama ia-evidencia

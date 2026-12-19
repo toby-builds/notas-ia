@@ -3465,7 +3465,8 @@ async function iaPreguntar() {
   if (!isOnline()) { iaPinta('Sin internet: el asistente necesita conexión.', '', '', q); iaDiag('Sin conexión'); return; }
   const {notas, total} = iaNotasPara(q);
   const letras = notas.reduce((a, n) => a + n.texto.length, 0);
-  iaDiag('Busqué en ' + total + (total === 1 ? ' nota' : ' notas') + ' · mandé ' + notas.length + ' trozo' + (notas.length === 1 ? '' : 's') + ' (' + letras + ' caracteres)');
+  iaDiag('Busqué en ' + total + (total === 1 ? ' nota' : ' notas') + ' · mandé ' + notas.length + ' trozo' + (notas.length === 1 ? '' : 's') + ' (' + letras + ' caracteres)' + (iaVozInfo ? ' · ' + iaVozInfo : ''));
+  iaVozInfo = '';
   if (!notas.length) { iaPinta('Todavía no hay notas con texto para buscar.', '', '', q); return; }
   iaPensando = true; iaAccion(null); iaCitada = null; iaPinta('Pensando…', '', '', q, true);
   const ctl = new AbortController(); const reloj = setTimeout(() => ctl.abort(), 30000);
@@ -3501,14 +3502,15 @@ async function iaPreguntar() {
 /* La pregunta por voz: se graba con el mismo microfono de las notas de voz, se
    pasa a WAV 16 kHz y se transcribe en el worker (Whisper). El texto cae en el
    campo y la pregunta sale sola. Nada de audio se guarda. */
-let iaRec = null, iaStream = null;
+let iaRec = null, iaStream = null, iaVozInfo = '';
 function iaMicOn(on) { const b = $('#iamic'); if (b) b.classList.toggle('on', !!on); }
 async function iaMicrofono() {
   const cfg = IACFG(); if (!cfg || !cfg.url || iaPensando) return;
   if (iaRec) { try { iaRec.stop(); } catch (e) {} return; }
   let prueba = '';
   try { if (window.AndroidBridge && AndroidBridge.audioPrueba) prueba = AndroidBridge.audioPrueba() || ''; } catch (e) {}
-  if (prueba) { iaTranscribir(new Blob([unb64(prueba)])); return; }
+  if (prueba) { iaVozInfo = 'prueba ' + prueba.length + ' car.'; iaTranscribir(new Blob([unb64(prueba)])); return; }
+  iaVozInfo = 'micro';
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
   catch (e) { toast('Sin permiso de micrófono'); return; }
@@ -3531,13 +3533,15 @@ async function iaMicrofono() {
 async function iaTranscribir(blob) {
   const cfg = IACFG(); if (!cfg || !cfg.url) return;
   const url = String(cfg.url).replace(/\/preguntar$/, '/transcribir');
-  iaDiag('Transcribiendo lo que dijiste…');
+  iaDiag('Transcribiendo… ' + iaVozInfo);
   try {
     /* Se manda el audio tal cual sale del microfono (o el de prueba): el worker
        lo entiende. Convertirlo a WAV en el telefono salia en silencio y el modelo
        contestaba cualquier cosa. */
     const bytes = new Uint8Array(await blob.arrayBuffer());
     const tipo = blob.type || 'audio/mpeg';
+    iaVozInfo = (iaVozInfo || 'audio') + ' · ' + bytes.length + ' b · ' + tipo;
+    iaDiag('Transcribiendo… ' + iaVozInfo);
     const r = await fetch(url, {method: 'POST', headers: {'content-type': tipo, 'x-token': cfg.token || ''}, body: bytes});
     let j = {}; try { j = await r.json(); } catch (e) {}
     const texto = String(j.text || '').trim();

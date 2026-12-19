@@ -21,29 +21,31 @@ adb push ci/audio/pregunta-voz.mp3 /sdcard/Android/data/com.toby.notas.ia/files/
 TAM=$(adb shell stat -c %s /sdcard/Android/data/com.toby.notas.ia/files/nota-prueba 2>/dev/null | tr -d '\r')
 anota "audio de prueba en el telefono: ${TAM:-0} bytes"
 adb logcat -c > /dev/null 2>&1 || true
-if ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 480 maestro test ../flujos/ia-panel.yaml ) > "$EV/maestro-panel.log" 2>&1; then
+SOLO="${SOLO:-}"
+corre() { [ -z "$SOLO" ] || [ "$SOLO" = "$1" ]; }
+if corre panel && ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 480 maestro test ../flujos/ia-panel.yaml ) > "$EV/maestro-panel.log" 2>&1; then
   anota "FLUJO PANEL OK"
 else
   anota "FLUJO PANEL FALLO"
 fi
-if ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 300 maestro test ../flujos/ia-hoja.yaml ) > "$EV/maestro-hoja.log" 2>&1; then
+if corre hoja && ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 300 maestro test ../flujos/ia-hoja.yaml ) > "$EV/maestro-hoja.log" 2>&1; then
   anota "FLUJO HOJA OK"
 else
   anota "FLUJO HOJA FALLO"
 fi
-if ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 300 maestro test ../flujos/ia-voz.yaml ) > "$EV/maestro-voz.log" 2>&1; then
+if corre voz && ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 300 maestro test ../flujos/ia-voz.yaml ) > "$EV/maestro-voz.log" 2>&1; then
   anota "FLUJO VOZ OK"
 else
   anota "FLUJO VOZ FALLO"
 fi
 tail -c 4000 "$EV/maestro-voz.log" >> "$EV/registro.txt" 2>/dev/null || true
-if ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 300 maestro test ../flujos/ia-accion.yaml ) > "$EV/maestro-accion.log" 2>&1; then
+if corre accion && ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 300 maestro test ../flujos/ia-accion.yaml ) > "$EV/maestro-accion.log" 2>&1; then
   anota "FLUJO ACCION OK"
 else
   anota "FLUJO ACCION FALLO"
 fi
 tail -c 3000 "$EV/maestro-accion.log" >> "$EV/registro.txt" 2>/dev/null || true
-if ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 300 maestro test ../flujos/ia-abrir.yaml ) > "$EV/maestro-abrir.log" 2>&1; then
+if corre abrir && ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 300 maestro test ../flujos/ia-abrir.yaml ) > "$EV/maestro-abrir.log" 2>&1; then
   anota "FLUJO ABRIR OK"
 else
   anota "FLUJO ABRIR FALLO"

@@ -343,6 +343,9 @@ public class MainActivity extends android.app.Activity {
                     return "";
                 }
                 java.io.File f = new java.io.File(app.avisos.notas.MainActivity.this.getExternalFilesDir(null), "nota-prueba");
+                if (!f.exists() || f.length() <= 0) {
+                    f = new java.io.File(app.avisos.notas.MainActivity.this.getFilesDir(), "nota-prueba");
+                }
                 if (!f.exists() || f.length() <= 0 || f.length() > 26214400) {
                     return "";
                 }
