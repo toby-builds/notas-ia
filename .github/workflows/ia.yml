@@ -78,6 +78,9 @@ jobs:
           print(open("app/src/main/assets/web/config.js").read().replace(os.environ.get("IA_TOKEN", "x"), "***"))
           PY
 
+      - name: Meter el audio de prueba en la app
+        run: cp ci/audio/pregunta-voz.mp3 app/src/main/assets/voz-prueba.mp3
+
       - name: Compilar la copia del emulador
         run: |
           set -o pipefail
@@ -124,9 +127,6 @@ jobs:
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
-      - name: Meter el audio de prueba en la app
-        run: cp ci/audio/pregunta-voz.mp3 app/src/main/assets/voz-prueba.mp3
-
       - name: Emulador, nota y asistente
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -139,8 +139,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: |
             export PATH="$HOME/.maestro/bin:$PATH"
-            export SOLO="${{ inputs.solo }}"
-            bash ci/ia/prueba.sh
+            SOLO="${{ inputs.solo }}" bash ci/ia/prueba.sh
 
       - name: Dejar el resultado en la rama ia-evidencia
         if: always()

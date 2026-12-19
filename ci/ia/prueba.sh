@@ -17,7 +17,7 @@ if ! adb install -r apk/notas-ia-emulador.apk; then anota "no se pudo instalar";
 # Audio de prueba para el microfono: una pregunta dicha en espanol. La carpeta
 # de la app no existe hasta que la app corre, asi que se crea antes.
 adb shell mkdir -p /sdcard/Android/data/com.toby.notas.ia/files > /dev/null 2>&1 || true
-adb push ci/audio/pregunta-voz.mp3 /sdcard/Android/data/com.toby.notas.ia/files/nota-prueba > /dev/null 2>&1 || true
+adb push ci/audio/pregunta-voz.mp3 /sdcard/Android/data/com.toby.notas.ia/files/nota-prueba 2>&1 | tee -a "$EV/registro.txt" || true
 TAM=$(adb shell stat -c %s /sdcard/Android/data/com.toby.notas.ia/files/nota-prueba 2>/dev/null | tr -d '\r')
 anota "audio de prueba en el telefono: ${TAM:-0} bytes"
 adb logcat -c > /dev/null 2>&1 || true
