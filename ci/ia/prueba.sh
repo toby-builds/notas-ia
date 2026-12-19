@@ -15,12 +15,12 @@ adb shell settings put global animator_duration_scale 0 > /dev/null 2>&1
 adb shell settings put global hide_error_dialogs 1 > /dev/null 2>&1
 if ! adb install -r apk/notas-ia-emulador.apk; then anota "no se pudo instalar"; exit 1; fi
 adb logcat -c > /dev/null 2>&1 || true
-if ( cd "$EV" && timeout 480 maestro test ../flujos/ia-panel.yaml ) > "$EV/maestro-panel.log" 2>&1; then
+if ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 480 maestro test ../flujos/ia-panel.yaml ) > "$EV/maestro-panel.log" 2>&1; then
   anota "FLUJO PANEL OK"
 else
   anota "FLUJO PANEL FALLO"
 fi
-if ( cd "$EV" && timeout 300 maestro test ../flujos/ia-hoja.yaml ) > "$EV/maestro-hoja.log" 2>&1; then
+if ( cd "$EV" && MAESTRO_CLI_NO_ANALYTICS=1 timeout 300 maestro test ../flujos/ia-hoja.yaml ) > "$EV/maestro-hoja.log" 2>&1; then
   anota "FLUJO HOJA OK"
 else
   anota "FLUJO HOJA FALLO"

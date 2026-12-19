@@ -10,7 +10,7 @@ appId: com.toby.notas.ia
     timeout: 20000
 - tapOn: "Ajustes"
 - tapOn: "Asistente de IA.*"
-- takeScreenshot: 04-ajustes
+- tapOn: "Hoja desde abajo"
 - tapOn: "Notas"
 - extendedWaitUntil:
     visible: "Suscripciones de prueba"
@@ -28,6 +28,6 @@ appId: com.toby.notas.ia
 - inputText: "Cuanto espacio me queda en Ente"
 - tapOn: "Enviar la pregunta"
 - extendedWaitUntil:
-    visible: "De esta nota"
+    visible: "De esta nota:.*"
     timeout: 90000
 - takeScreenshot: 06-hoja-respuesta

@@ -1,5 +1,6 @@
-# El asistente de IA en la copia de prueba: nota nueva con el texto de prueba,
-# el boton de la chispa, la pregunta y la respuesta con su "De esta nota".
+# El asistente de IA con el panel encima de la nota: se elige en Ajustes, se crea
+# una nota con el texto de prueba, se toca la chispa, se pregunta y se espera la
+# respuesta con su "De esta nota".
 appId: com.toby.notas.ia
 ---
 - launchApp:
@@ -20,6 +21,10 @@ appId: com.toby.notas.ia
     visible: "Carpetas"
     timeout: 60000
 - takeScreenshot: 01-carpetas
+- tapOn: "Ajustes"
+- tapOn: "Asistente de IA.*"
+- tapOn: "Encima de la nota"
+- takeScreenshot: 02-ajustes-panel
 - tapOn: "Nueva nota"
 - extendedWaitUntil:
     visible: "Título"
@@ -29,7 +34,7 @@ appId: com.toby.notas.ia
 - tapOn:
     point: "50%,45%"
 - inputText: "Ente Photos: plan gratis, 20 GB en total. Uso 10 GB y me quedan 10 GB libres. Enpass 6.857 pesos al mes. Todoist 17.228 pesos al mes."
-- takeScreenshot: 02-nota
+- takeScreenshot: 03-nota
 - tapOn: "Preguntarle a la IA"
 - extendedWaitUntil:
     visible: "Preguntar a esta nota"
@@ -38,6 +43,6 @@ appId: com.toby.notas.ia
 - inputText: "Cuanto espacio me queda en Ente"
 - tapOn: "Enviar la pregunta"
 - extendedWaitUntil:
-    visible: "De esta nota"
+    visible: "De esta nota:.*"
     timeout: 90000
-- takeScreenshot: 03-panel-respuesta
+- takeScreenshot: 04-panel-respuesta

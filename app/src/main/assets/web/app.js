@@ -1186,7 +1186,10 @@ $('#setbtn').onclick = e => {
   items.push(['Exportar todas las notas', exportarTodas]);
   items.push(['Personalizar barra de formato', tbEdit]);
   items.push(['Instinct: ' + ({on: 'con acceso', off: 'sin acceso / reconectar'}[localStorage.getItem('notas.inst')] || 'dar acceso'), instMenu]);
-  if (IACFG()) items.push(['Asistente de IA: ' + (iaEstilo() === 'panel' ? 'encima de la nota' : 'hoja desde abajo'), () => { const n = iaEstilo() === 'panel' ? 'hoja' : 'panel'; localStorage.setItem('notas.ia.estilo', n); toast('El asistente se abre ' + (n === 'panel' ? 'encima de la nota' : 'como hoja desde abajo')); }]);
+  if (IACFG()) items.push(['Asistente de IA: ' + (iaEstilo() === 'panel' ? 'encima de la nota' : 'hoja desde abajo'), () => sheet('Asistente de IA', ['¿Cómo se abre el asistente cuando tocas la chispa?'], [
+    ['Encima de la nota', () => { localStorage.setItem('notas.ia.estilo', 'panel'); toast('El asistente se abre encima de la nota'); }],
+    ['Hoja desde abajo', () => { localStorage.setItem('notas.ia.estilo', 'hoja'); toast('El asistente sube como hoja desde abajo'); }],
+    ['Cancelar']])]);
   items.push(['Último punto rojo (internet)', () => sheet('Último punto rojo', [localStorage.getItem('redWhy') || 'Aún no hubo punto rojo'], [['Cerrar']])]);
   items.push(['Último diagnóstico de compartir', () => sheet('Último diagnóstico de compartir', [localStorage.getItem('shareDiag') || 'Aún no has compartido nada'], [['Cerrar']])]);
   if (hasBio()) items.push(['Huella: ' + (bioOn() ? 'sí' : 'no'), () => $('#biobtn').click()]);
@@ -3417,7 +3420,9 @@ async function iaPreguntar() {
       return;
     }
     const citada = [...S.docs.values()].find(d => d.type === 'note' && !d.deleted && (d.title || 'Sin título') === (j.nota || ''));
-    iaPinta(String(j.respuesta || 'No supe qué contestar.'), j.nota || '', iaSeccion(citada, q), q);
+    let resp = String(j.respuesta || 'No supe qué contestar.');
+    resp = resp.replace(/\s*De esta nota:[\s\S]*$/i, '').trim();
+    iaPinta(resp || String(j.respuesta || ''), j.nota || '', iaSeccion(citada, q), q);
     if (inp) inp.value = '';
   } catch (e) {
     iaPinta('No pude conectar con el asistente.', '', '', q);
