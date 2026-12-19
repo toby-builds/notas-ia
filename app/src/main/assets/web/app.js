@@ -3369,6 +3369,19 @@ function iaPinta(resp, nota, seccion, preg, pendiente) {
     pi.classList.toggle('hidden', !nota);
   }
 }
+/* De una nota larga se manda solo el trozo que importa: la ventana alrededor de
+   la primera palabra de la pregunta. Asi al modelo le llega lo necesario y no la
+   nota entera. */
+function iaTrozo(texto, pals, max) {
+  max = max || 1200;
+  if (!texto || texto.length <= max) return texto || '';
+  const low = fold(texto);
+  let best = -1;
+  for (const w of pals) { const i = low.indexOf(w); if (i >= 0 && (best < 0 || i < best)) best = i; }
+  if (best < 0) return texto.slice(0, max) + '…';
+  const desde = Math.max(0, best - Math.floor(max * 0.35));
+  return (desde > 0 ? '…' : '') + texto.slice(desde, desde + max) + (desde + max < texto.length ? '…' : '');
+}
 /* Busca en TODAS las notas descifradas: puntua por palabras de la pregunta, con
    el titulo valiendo mas que el cuerpo, y se queda con las cuatro mejores. Si la
    pregunta no se parece a ninguna, manda la nota abierta y las mas recientes. */
@@ -3399,7 +3412,7 @@ function iaNotasPara(pregunta) {
   for (const d of elegidas) {
     if (!d || vistos.has(d.id)) continue;
     const texto = plain(d.html || ''); if (!texto) continue;
-    vistos.add(d.id); out.push({titulo: d.title || 'Sin título', texto, doc: d});
+    vistos.add(d.id); out.push({titulo: d.title || 'Sin título', texto: iaTrozo(texto, pals), doc: d, largo: texto.length});
   }
   return {notas: out.slice(0, 4), total: conTexto.length};
 }
@@ -3423,7 +3436,7 @@ async function iaPreguntar() {
   if (!isOnline()) { iaPinta('Sin internet: el asistente necesita conexión.', '', '', q); iaDiag('Sin conexión'); return; }
   const {notas, total} = iaNotasPara(q);
   const letras = notas.reduce((a, n) => a + n.texto.length, 0);
-  iaDiag('Busqué en ' + total + (total === 1 ? ' nota' : ' notas') + ' · mandé ' + notas.length + ' (' + letras + ' caracteres)');
+  iaDiag('Busqué en ' + total + (total === 1 ? ' nota' : ' notas') + ' · mandé ' + notas.length + ' trozo' + (notas.length === 1 ? '' : 's') + ' (' + letras + ' caracteres)');
   if (!notas.length) { iaPinta('Todavía no hay notas con texto para buscar.', '', '', q); return; }
   iaPensando = true; iaPinta('Pensando…', '', '', q, true);
   const ctl = new AbortController(); const reloj = setTimeout(() => ctl.abort(), 30000);
