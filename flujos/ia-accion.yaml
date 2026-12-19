@@ -1,5 +1,6 @@
 # Que ademas de contestar haga: se pide un recordatorio por texto y la tarjeta
-# ofrece crearlo. Se toca Crear y se comprueba que quedo creado.
+# ofrece crearlo; se toca Crear y se comprueba. Luego lo mismo con una cita en el
+# calendario.
 appId: com.toby.notas.ia
 ---
 - tapOn: "Cerrar el asistente"
@@ -11,11 +12,23 @@ appId: com.toby.notas.ia
 - inputText: "Recuerdame llamar al banco manana a las 10"
 - tapOn: "Enviar la pregunta"
 - extendedWaitUntil:
-    visible: "Recordatorio: Llamar al banco.*"
+    visible: "Recordatorio: llamar al banco.*"
     timeout: 90000
 - takeScreenshot: 07-accion
 - tapOn: "Crear"
 - extendedWaitUntil:
-    visible: "Creado: Llamar al banco.*"
+    visible: "Creado: llamar al banco.*"
     timeout: 60000
 - takeScreenshot: 08-creado
+- tapOn: "Pregunta sobre tus notas..."
+- inputText: "Agendame cita con el dentista el lunes a las 3 de la tarde"
+- tapOn: "Enviar la pregunta"
+- extendedWaitUntil:
+    visible: "Evento: cita con el dentista.*"
+    timeout: 90000
+- takeScreenshot: 08b-evento
+- tapOn: "Crear"
+- extendedWaitUntil:
+    visible: "Creado: cita con el dentista.*"
+    timeout: 60000
+- takeScreenshot: 08c-evento-creado
