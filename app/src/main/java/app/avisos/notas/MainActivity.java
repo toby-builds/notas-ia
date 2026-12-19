@@ -132,7 +132,7 @@ public class MainActivity extends android.app.Activity {
                     return true;
                 }
                 if (fileChooserParams.isCaptureEnabled()) {
-                    app.avisos.notas.MainActivity.this.camUri = android.net.Uri.parse("content://com.toby.notas.prueba.photos/p/foto" + java.lang.System.currentTimeMillis() + ".jpg");
+                    app.avisos.notas.MainActivity.this.camUri = android.net.Uri.parse("content://com.toby.notas.ia.photos/p/foto" + java.lang.System.currentTimeMillis() + ".jpg");
                     android.content.Intent intent = new android.content.Intent("android.media.action.IMAGE_CAPTURE");
                     intent.putExtra("output", app.avisos.notas.MainActivity.this.camUri);
                     intent.addFlags(3);
@@ -661,7 +661,7 @@ public class MainActivity extends android.app.Activity {
                     if (file2.length() != bArrDecode.length) {
                         return "ERR|No se pudo escribir " + strReplaceAll + " (" + file2.length() + " de " + bArrDecode.length + " bytes)";
                     }
-                    android.net.Uri uri = android.net.Uri.parse("content://com.toby.notas.prueba.photos/s/" + android.net.Uri.encode(strReplaceAll));
+                    android.net.Uri uri = android.net.Uri.parse("content://com.toby.notas.ia.photos/s/" + android.net.Uri.encode(strReplaceAll));
                     try {
                         java.io.InputStream inputStreamOpenInputStream = app.avisos.notas.MainActivity.this.getContentResolver().openInputStream(uri);
                         int i2 = inputStreamOpenInputStream.read();

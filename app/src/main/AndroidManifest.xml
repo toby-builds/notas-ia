@@ -58,7 +58,7 @@
         <provider
             android:name="app.avisos.notas.PhotoProvider"
             android:exported="false"
-            android:authorities="com.toby.notas.prueba.photos"
+            android:authorities="com.toby.notas.ia.photos"
             android:grantUriPermissions="true"/>
         <service
             android:name="app.avisos.notas.AvisosFcm"
