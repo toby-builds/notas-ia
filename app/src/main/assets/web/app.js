@@ -3533,18 +3533,12 @@ async function iaTranscribir(blob) {
   const url = String(cfg.url).replace(/\/preguntar$/, '/transcribir');
   iaDiag('Transcribiendo lo que dijiste…');
   try {
+    /* Se manda el audio tal cual sale del microfono (o el de prueba): el worker
+       lo entiende. Convertirlo a WAV en el telefono salia en silencio y el modelo
+       contestaba cualquier cosa. */
     const bytes = new Uint8Array(await blob.arrayBuffer());
-    let wav = bytes;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      const ac = new AC(); const audio = await ac.decodeAudioData(bytes.buffer.slice(0));
-      try { ac.close(); } catch (e) {}
-      const sr = 16000, n = Math.max(1, Math.ceil(audio.duration * sr));
-      const off = new OfflineAudioContext(1, n, sr);
-      const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start(0);
-      wav = txWavDe((await off.startRendering()).getChannelData(0), 0, n);
-    } catch (e) { /* si no se puede convertir, se manda tal cual */ }
-    const r = await fetch(url, {method: 'POST', headers: {'content-type': 'audio/wav', 'x-token': cfg.token || ''}, body: wav});
+    const tipo = blob.type || 'audio/mpeg';
+    const r = await fetch(url, {method: 'POST', headers: {'content-type': tipo, 'x-token': cfg.token || ''}, body: bytes});
     let j = {}; try { j = await r.json(); } catch (e) {}
     const texto = String(j.text || '').trim();
     if (!r.ok || !texto) { iaDiag(''); iaPinta('No pude entender el audio. Prueba otra vez o escríbelo.', '', '', ''); return; }
