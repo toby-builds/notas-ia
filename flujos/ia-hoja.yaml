@@ -11,8 +11,7 @@ appId: com.toby.notas.ia
 - tapOn: "Ajustes"
 - tapOn: "Asistente de IA.*"
 - tapOn: "Hoja desde abajo"
-- tapOn:
-    point: "92%,4%"
+- tapOn: "Preguntarle a la IA"
 - extendedWaitUntil:
     visible: "Preguntar a Notas"
     timeout: 20000
