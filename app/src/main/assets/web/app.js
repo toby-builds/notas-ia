@@ -49,6 +49,12 @@ const S = {docs: new Map(), cur: null, folder: null, view: 'lock', syncing: fals
 const net = {
   async fetch(path, opt = {}) {
     if (!CFG.server) throw new Error('sin-servidor');
+    /* Copia de prueba: con soloLectura encendido la app baja las notas pero no
+       escribe nada en el servidor. Ni subir, ni borrar, ni tocar el meta. */
+    if (CFG.soloLectura && String(opt.method || 'GET').toUpperCase() !== 'GET') {
+      if (!window.__soloAvisado) { window.__soloAvisado = 1; try { toast('Copia de solo lectura: esto no se sube'); } catch (e) {} }
+      return new Response(JSON.stringify({error: 'solo_lectura'}), {status: 403, headers: {'content-type': 'application/json'}});
+    }
     opt.headers = Object.assign({}, opt.headers); if (AUTH) opt.headers.Authorization = 'Bearer ' + AUTH;
     return fetch(CFG.server + path, opt);
   }
@@ -1186,6 +1192,13 @@ $('#setbtn').onclick = e => {
   items.push(['Exportar todas las notas', exportarTodas]);
   items.push(['Personalizar barra de formato', tbEdit]);
   items.push(['Instinct: ' + ({on: 'con acceso', off: 'sin acceso / reconectar'}[localStorage.getItem('notas.inst')] || 'dar acceso'), instMenu]);
+  if (IACFG()) items.push(['Clave del asistente: ' + (iaClave() ? 'guardada' : 'falta'), async () => {
+    const v = await dialog('Clave del asistente', '', true);
+    if (v === null) return;
+    if (!String(v).trim()) { try { localStorage.removeItem('notas.ia.clave'); } catch (e) {} toast('Clave borrada'); return; }
+    try { localStorage.setItem('notas.ia.clave', String(v).trim()); } catch (e) {}
+    toast('Clave guardada');
+  }]);
   if (IACFG()) items.push(['Asistente de IA: ' + (iaEstilo() === 'panel' ? 'encima de la nota' : 'hoja desde abajo'), () => sheet('Asistente de IA', ['¿Cómo se abre el asistente cuando tocas la chispa?'], [
     ['Encima de la nota', () => { localStorage.setItem('notas.ia.estilo', 'panel'); toast('El asistente se abre encima de la nota'); }],
     ['Hoja desde abajo', () => { localStorage.setItem('notas.ia.estilo', 'hoja'); toast('El asistente sube como hoja desde abajo'); }],
@@ -3332,7 +3345,24 @@ async function txImportarPrueba() {
    notas: la respuesta solo se muestra. Las carpetas "solo en este telefono" no
    salen del telefono y quedan fuera. Debajo del panel queda el diagnostico de la
    ultima pregunta: en cuantas notas busco y cuantos caracteres mando. */
-const IACFG = () => (window.NOTAS_CONFIG && NOTAS_CONFIG.ia) || null;
+const IACFG = () => {
+  const c = (window.NOTAS_CONFIG && NOTAS_CONFIG.ia) || null; if (!c) return null;
+  return Object.assign({}, c, {token: iaClave()});
+};
+/* La clave del asistente no va dentro del APK (el repositorio es publico): se
+   pide una vez y se queda guardada en este telefono. */
+function iaClave() {
+  let k = ''; try { k = localStorage.getItem('notas.ia.clave') || ''; } catch (e) {}
+  if (k) return k;
+  const c = (window.NOTAS_CONFIG && NOTAS_CONFIG.ia) || {};
+  return c.token || '';
+}
+async function iaPedirClave() {
+  const v = await dialog('Clave del asistente', '', true);
+  if (v === null || !String(v).trim()) return false;
+  try { localStorage.setItem('notas.ia.clave', String(v).trim()); } catch (e) {}
+  return true;
+}
 const iaEstilo = () => (localStorage.getItem('notas.ia.estilo') === 'hoja' ? 'hoja' : 'panel');
 const IA_STOP = new Set(('que cual cuales como cuando donde quien quienes cuanto cuanta cuantos cuantas tengo tiene tienen hay para por con del las los una unos unas este esta estos estas sobre mis mio mi tus tu su sus me te le lo la de en el es son y o si no al se le les nos ' +
   'pregunta preguntar dime decir saber cuentame').split(' '));
@@ -3372,9 +3402,15 @@ async function iaCrear(a, b, t) {
   } catch (e) { b.disabled = false; b.textContent = 'Reintentar'; }
 }
 function iaEnNota() { const e = $('#editor'); return !!(e && !e.classList.contains('hidden')); }
+let iaPidiendoClave = false;
 function iaAbrir() {
   const cfg = IACFG(); const el = $('#ia'); if (!el) return;
   if (!cfg || !cfg.url) { toast('Esta copia no trae el asistente'); return; }
+  if (!cfg.token && !iaPidiendoClave) {
+    iaPidiendoClave = true;
+    iaPedirClave().then(ok => { iaPidiendoClave = false; if (ok) iaAbrir(); else toast('Sin la clave el asistente no puede contestar'); });
+    return;
+  }
   const estilo = iaEstilo(), enNota = iaEnNota();
   el.classList.remove('hidden');
   el.classList.toggle('ia-panel', estilo === 'panel');
@@ -3478,6 +3514,7 @@ async function iaPreguntar() {
       signal: ctl.signal,
     });
     let j = {}; try { j = await r.json(); } catch (e) {}
+    if (r.status === 401) { iaPinta('Falta la clave del asistente. Ajustes → Clave del asistente.', '', '', q); return; }
     if (!r.ok) {
       const cuota = !!j.cuota || r.status === 429;
       iaPinta(cuota ? 'El asistente llegó al límite de hoy. Busqué en ' + total + ' notas.' : 'El asistente no contestó esta vez. Busqué en ' + total + ' notas; prueba otra vez.', '', '', q);

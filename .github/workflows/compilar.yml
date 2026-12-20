@@ -43,23 +43,24 @@ jobs:
           test -x "$SDKM"
           "$SDKM" 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0'
 
-      # El servidor de notas y la puerta del asistente van aqui. El token del
-      # asistente no vive en el repositorio: entra desde el secreto IA_TOKEN.
+      # Servidor de notas y puerta del asistente. La clave del asistente NO se
+      # mete en el APK: el repositorio es publico y cualquiera la sacaria. La app
+      # la pide una vez y la guarda en el telefono. Y como este APK apunta a la
+      # cuenta de notas real, va en solo lectura: baja las notas, no escribe nada.
       - name: Configuracion de la app
-        env:
-          IA_TOKEN: ${{ secrets.IA_TOKEN }}
         run: |
           set -e
           python3 - <<'PY'
-          import json, os
+          import json
           cfg = {
             "server": "https://notas-sync-prueba.cesarronier.workers.dev",
             "setup": "BvnMAGOnZBxnfi7jGXXrL1ZMTm-0cwBr",
+            "soloLectura": True,
             "tx": {"url": "https://notas-transcripcion.cesarronier.workers.dev/transcribir"},
-            "ia": {"url": "https://notas-ia.avisos-prueba-zs2gdg.workers.dev/preguntar", "token": os.environ.get("IA_TOKEN", "")},
+            "ia": {"url": "https://notas-ia.avisos-prueba-zs2gdg.workers.dev/preguntar", "token": ""},
           }
           open("app/src/main/assets/web/config.js", "w").write("window.NOTAS_CONFIG = window.NOTAS_CONFIG || " + json.dumps(cfg) + ";\n")
-          print("config.js escrito; token del asistente:", "si" if cfg["ia"]["token"] else "NO")
+          print("config.js escrito: solo lectura, sin clave dentro del APK")
           PY
 
       - name: Llave de firma
