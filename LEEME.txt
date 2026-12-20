@@ -1,0 +1,4 @@
+Notas IA: copia de prueba del asistente. Paquete com.toby.notas.ia, nombre "Notas IA".
+Compilada por GitHub Actions, corrida 50671581279.
+Certificado de firma SHA-256: 4532ad83adc305dbe72d96942b038f932f9574580c3143c9ed8d3482986b78d7
+package: name='com.toby.notas.ia' versionCode='3' versionName='0.3' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
