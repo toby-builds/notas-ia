@@ -1,0 +1,61 @@
+workspace: /home/runner/work/notas-ia/notas-ia
+hora: Sun Dec 20 19:51:20 UTC 2026
+rama: refs/heads/main  commit: ee9f9f2614e6449e0875e9cb4384a8ad204abc1f
+total 12016
+-rw-r--r-- 1 runner runner 12301036 Dec 20 19:51 notas-ia-emulador.apk
+arranca Sun Dec 20 19:52:34 UTC 2026
+ci/audio/pregunta-voz.mp3: 1 file pushed, 0 skipped. 204.1 MB/s (20448 bytes in 0.000s)
+audio de prueba en el telefono: 20448 bytes
+FLUJO PANEL OK
+FLUJO HOJA FALLO
+FLUJO VOZ FALLO
+FLUJO ACCION FALLO
+FLUJO ABRIR FALLO
+Running on test
+ > Flow ia-panel
+Launch app "com.toby.notas.ia" with clear state... COMPLETED
+Assert that "Contraseña" is visible... COMPLETED
+Tap on "Contraseña"... COMPLETED
+Input text ClavePrueba2026... COMPLETED
+Tap on "Desbloquear"... COMPLETED
+Assert that "Repite la contraseña" is visible... COMPLETED
+Tap on "Repite la contraseña"... COMPLETED
+Input text ClavePrueba2026... COMPLETED
+Tap on "Desbloquear"... COMPLETED
+Assert that "Carpetas" is visible... COMPLETED
+Take screenshot 01-carpetas... COMPLETED
+Tap on "Ajustes"... COMPLETED
+Tap on "Asistente de IA.*"... COMPLETED
+Tap on "Encima de la nota"... COMPLETED
+Tap on "Notas"... COMPLETED
+Assert that "Nueva nota" is visible... COMPLETED
+Tap on "Nueva nota"... COMPLETED
+Assert that "Título" is visible... COMPLETED
+Tap on "Título"... COMPLETED
+Input text Cloudflare cuenta y dominio... COMPLETED
+Tap on point (50%,45%)... COMPLETED
+Input text Tengo el dominio miemmanuel.com en Cloudflare, con el correo a registro@miemmanuel.com. DNS y WAF en la zona. R2 para respaldos.... COMPLETED
+Tap on "Volver a la lista"... COMPLETED
+Assert that "Cloudflare cuenta y dominio" is visible... COMPLETED
+Tap on "Nueva nota"... COMPLETED
+Assert that "Título" is visible... COMPLETED
+Tap on "Título"... COMPLETED
+Input text Mi sistema de alias... COMPLETED
+Tap on point (50%,45%)... COMPLETED
+Input text Un alias por categoria, todos caen en registro@miemmanuel.com. Redes: REDES 01, activo. Compras: COMPRAS 01, activo. Bancos: BANCOS 01, activo. Registro: REGISTRO 01, activo. Suscripciones: SUSCRIPCIONES 01, activo. Trabajo: TRABAJO 01, activo. Otros: OTROS 01, activo.... COMPLETED
+Tap on "Volver a la lista"... COMPLETED
+Assert that "Mi sistema de alias" is visible... COMPLETED
+Tap on "Cloudflare cuenta y dominio"... COMPLETED
+Assert that "Preguntarle a la IA" is visible... COMPLETED
+Take screenshot 02-nota-abierta... COMPLETED
+Tap on "Preguntarle a la IA"... COMPLETED
+Assert that "Preguntar a esta nota" is visible... COMPLETED
+Tap on "Pregunta sobre esta nota..."... COMPLETED
+Input text Cuantos alias tengo y en que estado estan... COMPLETED
+Tap on "Enviar la pregunta"... COMPLETED
+Assert that "De esta nota: Mi sistema de alias.*" is visible... COMPLETED
+Assert that "Busqué en .*" is visible... COMPLETED
+Take screenshot 03-panel-otra-nota... COMPLETED
+captura 99-final (152284 bytes)
+contenido: 01-carpetas.png 02-nota-abierta.png 03-panel-otra-nota.png 99-final.png logcat.txt maestro-panel.log registro.txt 
+fin

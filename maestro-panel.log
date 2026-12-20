@@ -1,0 +1,45 @@
+Running on test
+ > Flow ia-panel
+Launch app "com.toby.notas.ia" with clear state... COMPLETED
+Assert that "Contraseña" is visible... COMPLETED
+Tap on "Contraseña"... COMPLETED
+Input text ClavePrueba2026... COMPLETED
+Tap on "Desbloquear"... COMPLETED
+Assert that "Repite la contraseña" is visible... COMPLETED
+Tap on "Repite la contraseña"... COMPLETED
+Input text ClavePrueba2026... COMPLETED
+Tap on "Desbloquear"... COMPLETED
+Assert that "Carpetas" is visible... COMPLETED
+Take screenshot 01-carpetas... COMPLETED
+Tap on "Ajustes"... COMPLETED
+Tap on "Asistente de IA.*"... COMPLETED
+Tap on "Encima de la nota"... COMPLETED
+Tap on "Notas"... COMPLETED
+Assert that "Nueva nota" is visible... COMPLETED
+Tap on "Nueva nota"... COMPLETED
+Assert that "Título" is visible... COMPLETED
+Tap on "Título"... COMPLETED
+Input text Cloudflare cuenta y dominio... COMPLETED
+Tap on point (50%,45%)... COMPLETED
+Input text Tengo el dominio miemmanuel.com en Cloudflare, con el correo a registro@miemmanuel.com. DNS y WAF en la zona. R2 para respaldos.... COMPLETED
+Tap on "Volver a la lista"... COMPLETED
+Assert that "Cloudflare cuenta y dominio" is visible... COMPLETED
+Tap on "Nueva nota"... COMPLETED
+Assert that "Título" is visible... COMPLETED
+Tap on "Título"... COMPLETED
+Input text Mi sistema de alias... COMPLETED
+Tap on point (50%,45%)... COMPLETED
+Input text Un alias por categoria, todos caen en registro@miemmanuel.com. Redes: REDES 01, activo. Compras: COMPRAS 01, activo. Bancos: BANCOS 01, activo. Registro: REGISTRO 01, activo. Suscripciones: SUSCRIPCIONES 01, activo. Trabajo: TRABAJO 01, activo. Otros: OTROS 01, activo.... COMPLETED
+Tap on "Volver a la lista"... COMPLETED
+Assert that "Mi sistema de alias" is visible... COMPLETED
+Tap on "Cloudflare cuenta y dominio"... COMPLETED
+Assert that "Preguntarle a la IA" is visible... COMPLETED
+Take screenshot 02-nota-abierta... COMPLETED
+Tap on "Preguntarle a la IA"... COMPLETED
+Assert that "Preguntar a esta nota" is visible... COMPLETED
+Tap on "Pregunta sobre esta nota..."... COMPLETED
+Input text Cuantos alias tengo y en que estado estan... COMPLETED
+Tap on "Enviar la pregunta"... COMPLETED
+Assert that "De esta nota: Mi sistema de alias.*" is visible... COMPLETED
+Assert that "Busqué en .*" is visible... COMPLETED
+Take screenshot 03-panel-otra-nota... COMPLETED
