@@ -408,6 +408,7 @@ async function checkPw(pw, meta) {
 }
 async function ensureServerAccount(pw, meta) {
   // Cuenta local que aún no existe en el servidor (p. ej. creada en una versión sin nube): se crea con la MISMA contraseña y se sube todo.
+  if (CFG.soloLectura) return null; // copia de prueba: no se crea ni se toca nada en el servidor
   let res; try { res = await fetch(CFG.server + '/meta', {cache: 'no-store'}); } catch (e) { return null; }
   if (res.status === 404) {
     const had = !!meta.rec; const rk = had ? null : newRecKey(); const rec = had ? meta.rec : await makeRec(rk, pw);
@@ -445,7 +446,7 @@ async function unlock(pwo) {
         KEY = key; AUTH = auth;
         const check = b64(await encBytes(te.encode('notas-ok')));
         meta = {k: 'main', salt: b64(salt), check}; if (CFG.server) { newRK = newRecKey(); meta.rec = await makeRec(newRK, pw); }
-        if (CFG.server) {
+        if (CFG.server && !CFG.soloLectura) {
           let res; try { res = await fetch(CFG.server + '/meta', {method: 'PUT', headers: Object.assign({'content-type': 'application/json'}, CFG.setup ? {'x-setup-token': CFG.setup} : {}), body: JSON.stringify({salt: meta.salt, check, auth, rec: meta.rec})}); } catch (e) { KEY = null; throw new Error('Sin internet para crear la cuenta en el servidor'); }
           if (!res.ok) { KEY = null; throw new Error('Servidor rechazó la creación (' + res.status + ')'); }
         }
